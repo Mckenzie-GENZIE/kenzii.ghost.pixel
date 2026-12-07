@@ -418,13 +418,13 @@ $("#clearBtn").addEventListener("click", () => {
 (function loadDeveloperPhoto() {
   const img = $("#devPhoto");
   const fb = $("#devFallback");
-  const names = ["developer.jpg", "developer.jpeg", "developer.png", "developer.webp"];
+  const names = ["developer.jpeg", "developer.jpg", "developer.png", "developer.webp"];
   const tryNext = i => {
     if (i >= names.length) return;
     const probe = new Image();
     probe.onload = () => { img.src = probe.src; img.hidden = false; fb.hidden = true; };
     probe.onerror = () => tryNext(i + 1);
-    probe.src = "assets/" + names[i];
+    probe.src = names[i];
   };
   tryNext(0);
 })();
