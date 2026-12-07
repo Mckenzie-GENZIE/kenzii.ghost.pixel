@@ -10,7 +10,7 @@ Built by **Mckenzie Genzie**, 2nd Year Electrical and Communications Engineering
 - HKDF-SHA512 key separation (cipher key, scatter seed, length mask)
 - Optional keyfile (SHA-512) as a second factor
 - Length-hiding padding (256-byte blocks, random fill)
-- LSB matching (±1) instead of LSB replacement, resists chi-square steganalysis
+- LSB matching (±1) instead of LSB replacement
 - Key-seeded Feistel permutation scatters bits across the whole image
 - Optional full-noise fill hides message length
 - Dual-volume plausible deniability (real + decoy)
@@ -19,18 +19,7 @@ Built by **Mckenzie Genzie**, 2nd Year Electrical and Communications Engineering
 
 ## Developer photo
 
-Put your photo at `assets/developer.jpg` (or .jpeg / .png / .webp). It appears automatically in the Developer Profile section.
-
-## Deploy on GitHub Pages
-
-1. Push all files to the `main` branch.
-2. Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
-3. Open `https://<username>.github.io/<repo>/`.
-
-## Local test
-
-python -m http.server 8000
-Open http://localhost:8000
+The photo is `developer.jpeg` in the repo root. It appears automatically in the Developer Profile section.
 
 ## Usage
 
