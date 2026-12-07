@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Mckenzie Genzie">
+<title>GhostPixel — Military-Grade Image Steganography</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Ghost<span>Pixel</span></h1>
+  <p>Military-grade encrypted steganography. Everything runs in your browser.</p>
+  <p class="credit">Built by <strong>Mckenzie Genzie</strong>, a 2nd Year Electrical &amp; Communications Engineering student</p>
+  <div class="badges">
+    <span>AES-256-GCM</span>
+    <span>PBKDF2-SHA512 · 1.5M rounds</span>
+    <span>HKDF-SHA512</span>
+    <span>LSB Matching ±1</span>
+    <span>Keyed Feistel Scatter</span>
+    <span>Zero Network</span>
+  </div>
+  <button id="wipe" class="ghost" type="button">Wipe everything</button>
+  <p class="muted">Panic key: press Escape twice quickly to wipe instantly.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="encode" type="button">Encode</button>
+  <button class="tab" data-tab="decode" type="button">Decode</button>
+</nav>
+
+<main>
+<section id="encode" class="panel">
+  <label class="drop" id="encDrop">
+    <input type="file" id="encFile" accept="image/*" hidden>
+    <span>Drop a cover image here or click to choose</span>
+    <img id="encPreview" alt="" hidden>
+  </label>
+  <p id="encInfo" class="muted"></p>
+
+  <div class="meter"><div id="capFill"></div></div>
+  <p id="capLabel" class="muted">Capacity: load an image</p>
+  <p id="rateLabel" class="muted"></p>
+
+  <div class="seg">
+    <label><input type="radio" name="kind" id="kindText" checked> Hide text</label>
+    <label><input type="radio" name="kind" id="kindFile"> Hide a file</label>
+  </div>
+
+  <div id="textBox">
+    <label class="field">Secret message
+      <textarea id="message" rows="6" placeholder="Type your secret message"></textarea>
+    </label>
+  </div>
+
+  <div id="fileBox" hidden>
+    <label class="field">File to hide
+      <input type="file" id="secretFile">
+    </label>
+  </div>
+
+  <label class="field">Password (min 10 characters)
+    <div class="row">
+      <input type="password" id="encPw" autocomplete="new-password">
+      <button type="button" class="ghost" data-toggle="encPw">Show</button>
+      <button type="button" class="ghost" id="genPw">Generate</button>
+    </div>
+  </label>
+
+  <label class="field">Confirm password
+    <input type="password" id="encPw2" autocomplete="new-password">
+  </label>
+
+  <div class="meter small"><div id="strFill"></div></div>
+  <p id="strLabel" class="muted"></p>
+
+  <label class="field">Keyfile (optional second factor)
+    <input type="file" id="encKey">
+  </label>
+
+  <div class="box">
+    <label class="check"><input type="checkbox" id="fillNoise"> Max stealth: fill ALL unused capacity with random noise (hides message length, slower)</label>
+  </div>
+
+  <div class="box">
+    <label class="check"><input type="checkbox" id="useDecoy"> Plausible deniability: add a decoy message with its own password</label>
+    <div id="decoyBox" hidden>
+      <label class="field">Decoy message
+        <textarea id="decoyMsg" rows="3" placeholder="Harmless message to reveal under pressure"></textarea>
+      </label>
+      <label class="field">Decoy password
+        <input type="password" id="decoyPw" autocomplete="new-password">
+      </label>
+      <p class="muted">The decoy uses no keyfile. Each secret gets half of the image capacity.</p>
+    </div>
+  </div>
+
+  <button id="encBtn" class="primary" type="button">Encrypt &amp; Hide</button>
+  <p id="encStatus" class="status"></p>
+
+  <div id="encResult" hidden>
+    <img id="encOut" alt="">
+    <a id="encDownload" class="primary link">Download PNG</a>
+    <p class="muted">SHA-256 fingerprint (let your friend compare it):</p>
+    <p id="encHash" class="hash"></p>
+    <p class="muted">Send the file as a document or attachment. Photo sharing recompresses the image and destroys the hidden data.</p>
+  </div>
+</section>
+
+<section id="decode" class="panel" hidden>
+  <label class="drop" id="decDrop">
+    <input type="file" id="decFile" accept="image/*" hidden>
+    <span>Drop the received PNG here or click to choose</span>
+    <img id="decPreview" alt="" hidden>
+  </label>
+  <p id="decInfo" class="muted"></p>
+
+  <label class="field">Password
+    <div class="row">
+      <input type="password" id="decPw" autocomplete="off">
+      <button type="button" class="ghost" data-toggle="decPw">Show</button>
+    </div>
+  </label>
+
+  <label class="field">Keyfile (if one was used)
+    <input type="file" id="decKey">
+  </label>
+
+  <button id="decBtn" class="primary" type="button">Reveal Secret</button>
+  <p id="decStatus" class="status"></p>
+
+  <div id="decResult" hidden>
+    <div id="decTextBox">
+      <textarea id="decText" rows="6" readonly></textarea>
+      <p class="muted">Revealed text auto-clears after 60 seconds.</p>
+      <div class="row">
+        <button id="copyBtn" class="ghost" type="button">Copy</button>
+        <button id="clearBtn" class="ghost" type="button">Clear</button>
+      </div>
+    </div>
+    <div id="decFileBox" hidden>
+      <p id="decFileInfo" class="muted"></p>
+      <a id="decFileLink" class="primary link">Download hidden file</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="dev" id="developer">
+  <div class="dev-photo">
+    <img id="devPhoto" alt="Mckenzie Genzie, developer of GhostPixel" hidden>
+    <div id="devFallback" class="fallback">MG</div>
+  </div>
+  <div class="dev-info">
+    <p class="tag">Developer Profile</p>
+    <h2>Mckenzie Genzie</h2>
+    <p class="role">2nd Year Electrical &amp; Communications Engineering Student</p>
+    <p class="muted">Papua New Guinea University of Technology (Unitech), Lae</p>
+    <p>GhostPixel was designed and built entirely by Mckenzie Genzie, a hands-on maker working across embedded systems, computer vision and secure communications.</p>
+    <p class="brand">KENZII LIVEWIRE</p>
+  </div>
+</section>
+
+<footer>No servers. No uploads. No tracking. &copy; Mckenzie Genzie · KENZII LIVEWIRE</footer>
+</body>
+</html>
